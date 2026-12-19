@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 // Reorder or add pages here. Files live in /public/pages
-const PAGES = [1, 2, 3, 4, 5, 6, 7].map((n) => `/pages/${n}.webp`);
+const PAGES = Array.from({ length: 48 }, (_, k) => k + 1).map((n) => `/pages/${n}.webp`);
 const N = PAGES.length;
 
 const clamp = (v: number) => Math.max(-1, Math.min(1, v));
@@ -24,10 +24,24 @@ export default function App() {
   const width = useRef(window.innerWidth);
 
   const go = (n: number) => setI(Math.max(0, Math.min(N - 1, n)));
+  const audio = useRef<HTMLAudioElement>(null);
+  const [muted, setMuted] = useState(false);
+  const [hasAudio, setHasAudio] = useState(true);
   const open = () => {
     setOpened(true);
     setI(1);
+    audio.current?.play().catch(() => {}); // the cover tap is the user gesture iOS needs
   };
+
+  // pause the music when the app is in the background
+  useEffect(() => {
+    const a = audio.current;
+    if (!a) return;
+    a.muted = muted;
+    const onVis = () => (document.hidden ? a.pause() : opened && !muted && a.play().catch(() => {}));
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, [opened, muted]);
 
   useEffect(() => {
     const onResize = () => (width.current = window.innerWidth);
@@ -84,7 +98,15 @@ export default function App() {
 
   return (
     <main className={"app" + (opened ? "" : " closed")}>
-      <header className="masthead">Barbie Journal ’94</header>
+      <header className="masthead">
+        Barbie Journal ’94
+        {opened && hasAudio && (
+          <button className="sound" onClick={() => setMuted(!muted)} aria-label={muted ? "Zene be" : "Zene ki"}>
+            {muted ? "🔇" : "🔊"}
+          </button>
+        )}
+      </header>
+      <audio ref={audio} src="/audio/barbie-song.m4a" loop preload="auto" onError={() => setHasAudio(false)} />
 
       <section className="stage" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
         {PAGES.map((src, idx) => {
@@ -122,12 +144,13 @@ export default function App() {
         {opened && i === 1 && !swiped && <div className="hint">lapozz ➜</div>}
       </section>
 
-      <footer className="dots" aria-label="Oldalak">
-        {PAGES.map((_, idx) => (
-          <button key={idx} className={"star" + (idx === i ? " on" : "")} onClick={() => go(idx)} aria-label={`Oldal ${idx + 1}`}>
-            ★
-          </button>
-        ))}
+      <footer className="footbar" aria-label="Oldalak">
+        <button className="nav" onClick={() => go(i - 1)} disabled={i === 0} aria-label="Előző oldal">‹</button>
+        <div className="count">
+          <span>★ {i + 1} / {N}</span>
+          <i style={{ width: `${((i + 1) / N) * 100}%` }} />
+        </div>
+        <button className="nav" onClick={() => go(i + 1)} disabled={i === N - 1} aria-label="Következő oldal">›</button>
       </footer>
     </main>
   );
