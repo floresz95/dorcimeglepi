@@ -28,21 +28,48 @@ body {
   text-shadow: 2px 2px 0 var(--pink), 3px 3px 0 var(--pink), -1px -1px 0 var(--pink), 1px -1px 0 var(--pink), -1px 1px 0 var(--pink);
 }
 .stage {
-  position: relative; flex: 1; min-height: 0; perspective: 1400px; overflow: hidden;
+  position: relative; flex: 1; min-height: 0; perspective: 1700px; overflow: hidden;
   touch-action: pan-y; overscroll-behavior-x: none;
 }
-.page {
-  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-  padding: 6px 14px; will-change: transform;
-  transition: transform .38s cubic-bezier(.2,.8,.25,1);
-  backface-visibility: hidden;
-}
-.page.dragging { transition: none; }
-.page img {
-  max-width: 100%; max-height: 100%; width: auto; height: auto; display: block;
-  border-radius: 3px; pointer-events: none;
+.slot { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.leaf {
+  position: relative; transform-origin: 0 50%; backface-visibility: hidden; will-change: transform;
+  transition: transform .7s cubic-bezier(.3,.65,.2,1);
   box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--pink), 0 14px 30px rgba(0,0,0,.55);
+  border-radius: 3px;
 }
+.leaf.dragging { transition: none; }
+.leaf img {
+  display: block; border-radius: 3px; pointer-events: none;
+  max-width: calc(100vw - 28px); max-height: calc(100dvh - var(--bar) * 2 - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 14px);
+}
+.shade {
+  position: absolute; inset: 0; border-radius: 3px; pointer-events: none; opacity: 0;
+  background: linear-gradient(90deg, rgba(0,0,0,.65), rgba(0,0,0,.05) 70%);
+  transition: opacity .7s;
+}
+.dragging .shade { transition: none; }
+.closed .masthead, .closed .dots { opacity: 0; pointer-events: none; }
+.masthead, .dots { transition: opacity .6s; }
+.intro { position: absolute; inset: 0; z-index: 500; display: grid; place-items: center; pointer-events: none; transition: opacity .4s .1s, visibility 0s .6s; }
+.app:not(.closed) .intro { opacity: 0; visibility: hidden; }
+.sticker {
+  --s: min(86vw, 400px); position: relative; width: var(--s); aspect-ratio: 1; display: grid; place-items: center;
+  transform: rotate(-8deg); animation: pulse 2.2s ease-in-out infinite; transition: transform .45s cubic-bezier(.6,-.3,.8,.5);
+}
+.app:not(.closed) .sticker { transform: rotate(40deg) scale(0); animation: none; }
+.sticker svg { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 8px 14px rgba(0,0,0,.45)); }
+.greet {
+  position: relative; margin: 0; text-align: center; font-weight: 700; line-height: 1.02;
+  font-size: calc(var(--s) * .12); color: var(--night); text-shadow: 2px 2px 0 #fff, 3px 3px 0 var(--pink);
+}
+.greet b { font-size: 1.45em; color: var(--pink); text-shadow: 2px 2px 0 #fff, 3px 3px 0 var(--night); }
+.tap {
+  position: absolute; bottom: 22px; background: var(--teal); color: var(--night); font-weight: 700;
+  padding: 8px 18px; border-radius: 999px; box-shadow: 3px 3px 0 var(--pink); animation: blink 1.6s ease-in-out infinite;
+}
+@keyframes pulse { 50% { transform: rotate(-8deg) scale(1.04); } }
+@keyframes blink { 50% { opacity: .55; } }
 .hint {
   position: absolute; right: 18px; bottom: 18px; z-index: 20; pointer-events: none;
   background: var(--yellow); color: var(--night); font-weight: 700; padding: 6px 14px;
@@ -57,5 +84,5 @@ body {
 }
 .star.on { color: var(--yellow); transform: scale(1.45); text-shadow: 0 0 8px var(--pink); }
 @media (prefers-reduced-motion: reduce) {
-  .page { transition-duration: .01s; } .hint { animation: none; }
+  .leaf, .shade { transition-duration: .01s; } .hint, .sticker, .tap { animation: none; }
 }
